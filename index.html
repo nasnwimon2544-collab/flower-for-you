@@ -14,16 +14,15 @@
 }
 
 body {
-    background: #000;
+    background: #05030d;
     overflow: hidden;
     font-family: sans-serif;
-    color: #fff;
+    color: white;
 }
 
 canvas {
     position: fixed;
-    top: 0;
-    left: 0;
+    inset: 0;
 }
 
 #cover {
@@ -69,26 +68,22 @@ canvas {
 
 #yt {
     position: fixed;
-    bottom: 10px;
-    left: 10px;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 9;
-    width: 300px;
+    width: min(300px, 90vw);
     border-radius: 12px;
     overflow: hidden;
     display: none;
-    box-shadow: 0 0 20px #ffb3d9;
-    animation: appear .8s ease;
+    box-shadow: 0 0 25px #ffb3d9;
 }
 
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+#yt iframe {
+    display: block;
+    width: 100%;
+    height: 152px;
+    border: 0;
 }
 </style>
 </head>
@@ -101,7 +96,6 @@ canvas {
 </div>
 
 <canvas id="c"></canvas>
-
 <div id="yt"></div>
 
 <script>
@@ -136,7 +130,6 @@ var C = {
     s:['#2e7d32','#9ccc65']
 };
 
-// สร้างกลีบดอกไม้
 function pe(cx,cy,a,l,w,b,n,c) {
     var ca=Math.cos(a);
     var sa=Math.sin(a);
@@ -160,7 +153,6 @@ function pe(cx,cy,a,l,w,b,n,c) {
     }
 }
 
-// สร้างก้านดอกไม้
 function cu(x1,y1,cx,cy,x2,y2,w,n,c) {
     for(var i=0;i<n;i++) {
         var t=Math.random();
@@ -183,17 +175,12 @@ function cu(x1,y1,cx,cy,x2,y2,w,n,c) {
     }
 }
 
-// สร้างดอกไม้
 function fl(f,U) {
     var c=C[f.c];
     var L=92*U*f.s;
 
     for(var k=0;k<6;k++) {
-        pe(
-            f.x,f.y,
-            f.rot+k*1.047,
-            L,L*.42,.16,600,c
-        );
+        pe(f.x,f.y,f.rot+k*1.047,L,L*.42,.16,600,c);
     }
 
     for(var k=0;k<5;k++) {
@@ -206,7 +193,7 @@ function fl(f,U) {
     }
 }
 
-// จัดวางสวนดอกไม้
+// จัดตำแหน่งดอกไม้
 function bd() {
     P=[];
     S=[];
@@ -216,9 +203,11 @@ function bd() {
 
     var U=Math.min(W,H)/620;
     var bx=W/2;
-    var by=H*.96;
 
-    // ดาวบนท้องฟ้า
+    // ปรับช่อดอกไม้ขึ้นด้านบน
+    var by=H*.78;
+
+    // ดาว
     for(var i=0;i<150;i++) {
         S.push({
             x:Math.random()*W,
@@ -243,7 +232,6 @@ function bd() {
         var f=F[i];
         var st=P.length;
 
-        // ก้านสีเขียว
         cu(
             bx,by,
             (bx+f.x)/2,(by+f.y)/2,
@@ -251,7 +239,6 @@ function bd() {
             4.5*U,400,C.s
         );
 
-        // ดอกไม้
         fl(f,U);
 
         for(var j=st;j<P.length;j++) {
@@ -260,12 +247,13 @@ function bd() {
                 P[j].y-f.y
             );
 
-            P[j].d=i*22+70*Math.min(1,d/(110*U));
+            P[j].d=i*22+
+                70*Math.min(1,d/(110*U));
         }
     }
 }
 
-// อนิเมชันหลัก
+// เอฟเฟกต์เคลื่อนไหวตลอดเวลา
 function dr() {
     fc++;
 
@@ -274,7 +262,7 @@ function dr() {
 
     g.globalCompositeOperation='lighter';
 
-    // ดาวระยิบระยับ
+    // ดาวกระพริบ
     for(var i=0;i<S.length;i++) {
         var s=S[i];
 
@@ -284,28 +272,24 @@ function dr() {
             );
 
         g.fillStyle='#cfe0ff';
-
         g.beginPath();
         g.arc(s.x,s.y,s.r,0,Math.PI*2);
         g.fill();
     }
 
-    // ดอกไม้โยกไหวตลอดเวลา
+    // ดอกไม้โยกไหว
     for(var i=0;i<P.length;i++) {
         var p=P[i];
 
         if(fc<p.d) continue;
 
-        // การโยกตามลม
         var sway=
             Math.sin(fc*.018+p.y*.008)*
             (H-p.y)*.001;
 
-        // การสั่นไหวเล็กน้อย
         var wave=
             Math.sin(fc*.025+p.x*.01)*2;
 
-        // แสงระยิบระยับ
         var glow=
             .65+.35*Math.sin(fc*.04+p.y*.02);
 
@@ -313,7 +297,6 @@ function dr() {
         g.fillStyle=p.c;
 
         g.beginPath();
-
         g.arc(
             p.x+sway*12,
             p.y+wave,
@@ -321,7 +304,6 @@ function dr() {
             0,
             Math.PI*2
         );
-
         g.fill();
     }
 
@@ -331,29 +313,23 @@ function dr() {
     requestAnimationFrame(dr);
 }
 
-// เริ่มต้น
 bd();
 dr();
 
 addEventListener('resize',bd);
 
-// Spotify Player
+// เปิด Spotify เมื่อแตะหน้าปก
 var co=document.getElementById('cover');
 var yt=document.getElementById('yt');
 
 co.onclick=function() {
-
     co.classList.add('hide');
 
     fc=0;
 
     yt.innerHTML=`
         <iframe
-            style="border-radius:12px"
             src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?utm_source=generator&theme=0"
-            width="300"
-            height="152"
-            frameborder="0"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy">
         </iframe>
@@ -365,7 +341,7 @@ co.onclick=function() {
         co.style.display='none';
     },1200);
 };
-
 </script>
+
 </body>
 </html>
