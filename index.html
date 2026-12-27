@@ -66,24 +66,43 @@ canvas {
     50% { transform: translateY(-12px); }
 }
 
+/* Spotify แถบเล็กด้านล่าง */
 #yt {
     position: fixed;
-    bottom: 15px;
+    bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 9;
-    width: min(300px, 90vw);
-    border-radius: 12px;
-    overflow: hidden;
+    z-index: 20;
+
+    width: 94vw;
+    max-width: 520px;
+    height: 80px;
+
     display: none;
-    box-shadow: 0 0 25px #ffb3d9;
+    overflow: hidden;
+    border-radius: 12px;
+
+    background: #222;
+    box-shadow: 0 0 22px rgba(255,179,217,.4);
+    animation: appear .8s ease;
 }
 
 #yt iframe {
-    display: block;
     width: 100%;
-    height: 152px;
+    height: 80px;
+    display: block;
     border: 0;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translate(-50%,20px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%,0);
+    }
 }
 </style>
 </head>
@@ -193,7 +212,7 @@ function fl(f,U) {
     }
 }
 
-// จัดตำแหน่งดอกไม้
+// ตำแหน่งดอกไม้
 function bd() {
     P=[];
     S=[];
@@ -204,10 +223,9 @@ function bd() {
     var U=Math.min(W,H)/620;
     var bx=W/2;
 
-    // ปรับช่อดอกไม้ขึ้นด้านบน
+    // เลื่อนช่อดอกไม้ขึ้นด้านบน
     var by=H*.78;
 
-    // ดาว
     for(var i=0;i<150;i++) {
         S.push({
             x:Math.random()*W,
@@ -253,7 +271,7 @@ function bd() {
     }
 }
 
-// เอฟเฟกต์เคลื่อนไหวตลอดเวลา
+// อนิเมชัน
 function dr() {
     fc++;
 
@@ -262,7 +280,7 @@ function dr() {
 
     g.globalCompositeOperation='lighter';
 
-    // ดาวกระพริบ
+    // ดาวระยิบระยับ
     for(var i=0;i<S.length;i++) {
         var s=S[i];
 
@@ -318,20 +336,19 @@ dr();
 
 addEventListener('resize',bd);
 
-// เปิด Spotify เมื่อแตะหน้าปก
+// เปิด Spotify
 var co=document.getElementById('cover');
 var yt=document.getElementById('yt');
 
 co.onclick=function() {
-    co.classList.add('hide');
 
-    fc=0;
+    co.classList.add('hide');
 
     yt.innerHTML=`
         <iframe
             src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?utm_source=generator&theme=0"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy">
+            loading="eager">
         </iframe>
     `;
 
