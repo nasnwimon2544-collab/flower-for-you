@@ -2,26 +2,34 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>ช่อดอกไม้ 🌸</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 canvas{display:block}
-#music{position:fixed;bottom:14px;left:14px;z-index:5;background:rgba(255,255,255,.08);
+#music{position:fixed;bottom:14px;left:14px;z-index:6;background:rgba(255,255,255,.08);
        color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 16px;border-radius:30px;
        font:14px sans-serif;cursor:pointer}
-#yt{position:fixed;bottom:60px;left:14px;z-index:5;border-radius:10px;overflow:hidden;
-    width:220px;height:124px;display:none;box-shadow:0 4px 20px rgba(0,0,0,.6)}
-#yt iframe{width:100%;height:100%;border:0}
+#spotify{position:fixed;bottom:60px;left:14px;z-index:5;border-radius:12px;overflow:hidden;
+    box-shadow:0 4px 20px rgba(0,0,0,.6);display:none}
+#spotify iframe{display:block}
+@media (max-width:500px){
+  #spotify{transform:scale(.85);transform-origin:bottom left}
+  #music{font-size:12px;padding:6px 12px}
+}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="yt"></div>
+<div id="spotify">
+  <iframe src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?utm_source=generator&theme=0"
+          width="300" height="152" frameborder="0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"></iframe>
+</div>
 <button id="music">🎵 ฉันรักเธอ – Tattoo Colour</button>
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-/* ====== โค้ดดอกไม้ ====== */
+/* ====== โค้ดดอกไม้ (เหมือนเดิมทุกตัวอักษร) ====== */
 const PAL={red:['#c8102e','#ff6b6b'],pink:['#d63384','#ffb3d9'],purple:['#7b2cbf','#e0aaff'],
   yellow:['#d9a400','#ffe89b'],white:['#c9b8a3','#fff8ee'],orange:['#e05a00','#ffb380'],
   magenta:['#a4133c','#ff8fab'],leaf:['#1b5e20','#7cc47f'],stem:['#2e7d32','#9ccc65']};
@@ -145,33 +153,14 @@ function draw(){
 addEventListener('resize',()=>{const keep=fc;build();fc=Math.max(keep,1000);});
 build();draw();
 
-/* ====== YouTube Player ====== */
-const VID='m4ieZMMkE1k';
-let ytPlayer=null,playing=false,ytReady=false;
-function onYouTubeIframeAPIReady(){
-  ytPlayer=new YT.Player('yt',{
-    videoId:VID,
-    playerVars:{autoplay:0,loop:1,playlist:VID,controls:0,modestbranding:1,rel:0,playsinline:1},
-    events:{
-      onReady:e=>e.target.setVolume(75),
-      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)ytPlayer.playVideo();}
-    }
-  });
-  ytReady=true;
-}
-document.getElementById('music').addEventListener('click',function(){
-  if(!ytReady){this.textContent='⏳ กำลังโหลดเพลง...';return;}
-  const ytBox=document.getElementById('yt');
-  if(!playing){
-    ytBox.style.display='block';
-    ytPlayer.playVideo();
-    this.textContent='⏸ หยุดเพลง';
-  }else{
-    ytPlayer.pauseVideo();
-    ytBox.style.display='none';
-    this.textContent='🎵 ฉันรักเธอ – Tattoo Colour';
-  }
-  playing=!playing;
+/* ====== Spotify (กดปุ่มเพื่อแสดง/ซ่อนกล่องเพลง) ====== */
+const box=document.getElementById('spotify');
+const btn=document.getElementById('music');
+let shown=false;
+btn.addEventListener('click',()=>{
+  shown=!shown;
+  box.style.display=shown?'block':'none';
+  btn.textContent=shown?'⏸ ซ่อนเพลง':'🎵 ฉันรักเธอ – Tattoo Colour';
 });
 </script>
 </body>
