@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ช่อดอกไม้ 🌸</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{display:block}
+#music{position:fixed;bottom:14px;left:14px;z-index:5;background:rgba(255,255,255,.08);
+       color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 16px;border-radius:30px;
+       font:14px sans-serif;cursor:pointer}
+#yt{position:fixed;bottom:60px;left:14px;z-index:5;border-radius:10px;overflow:hidden;
+    width:220px;height:124px;display:none;box-shadow:0 4px 20px rgba(0,0,0,.6)}
+#yt iframe{width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="yt"></div>
+<button id="music">🎵 ฉันรักเธอ – Tattoo Colour</button>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+/* ====== โค้ดดอกไม้ ====== */
+const PAL={red:['#c8102e','#ff6b6b'],pink:['#d63384','#ffb3d9'],purple:['#7b2cbf','#e0aaff'],
+  yellow:['#d9a400','#ffe89b'],white:['#c9b8a3','#fff8ee'],orange:['#e05a00','#ffb380'],
+  magenta:['#a4133c','#ff8fab'],leaf:['#1b5e20','#7cc47f'],stem:['#2e7d32','#9ccc65']};
+const hex=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)];
+const mix=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')})`;
+const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let W,H,pts=[],fc=0,stars=[],petals=[],groups=[];
+function petal(cx,cy,ang,len,wid,bend,n,cols,sp){
+  const ca=Math.cos(ang),sa=Math.sin(ang);
+  for(let i=0;i<n;i++){
+    const t=Math.random();
+    const hw=wid*Math.sin(Math.PI*Math.pow(t,.72))*(1-.22*t);
+    const u=(Math.random()*2-1)*hw;
+    const x=u+bend*t*t*len,y=-t*len;
+    const px=cx+x*ca-y*sa,py=cy+x*sa+y*ca;
+    let c=mix(hex(cols[0]),hex(cols[1]),Math.min(1,t*.85+Math.abs(u)/(hw||1)*.4));
+    if(sp&&Math.random()<.08&&t>.35)c='rgb(70,8,25)';
+    pts.push({x:px,y:py,c,r:1+Math.random()*1.3});
+  }
+}
+function curve(x1,y1,cxm,cym,x2,y2,wid,n,cols){
+  for(let i=0;i<n;i++){
+    const t=Math.random(),mt=1-t;
+    const x=mt*mt*x1+2*mt*t*cxm+t*t*x2,y=mt*mt*y1+2*mt*t*cym+t*t*y2;
+    const dx=2*mt*(cxm-x1)+2*t*(x2-cxm),dy=2*mt*(cym-y1)+2*t*(y2-cym);
+    const l=Math.hypot(dx,dy)||1,u=(Math.random()*2-1)*wid*(.35+.65*Math.sin(Math.PI*t));
+    pts.push({x:x-dy/l*u,y:y+dx/l*u,c:mix(hex(cols[0]),hex(cols[1]),Math.random()),r:1+Math.random()});
+  }
+}
+function stamens(cx,cy,rot,len){
+  for(let k=0;k<7;k++){const a=rot+(k-3)*.16;
+    for(let i=0;i<45;i++){const t=i/45;
+      pts.push({x:cx+Math.sin(a)*t*len+(Math.random()-.5)*2,y:cy-Math.cos(a)*t*len+(Math.random()-.5)*2,
+        c:t>.85?'rgb(255,160,30)':mix(hex('#7a9c2e'),hex('#d9e8a0'),Math.random()),r:1.1});
+    }
+  }
+}
+function flower(f,U){
+  const c=PAL[f.c],L=92*U*f.s;
+  for(let k=0;k<6;k++)petal(f.x,f.y,f.rot+k*Math.PI/3,L,L*.42,.16,700,c,f.sp);
+  for(let k=0;k<5;k++)petal(f.x,f.y,f.rot+Math.PI/5+k*2*Math.PI/5,L*.62,L*.26,.28,420,[c[1],'#ffffff'],0);
+  stamens(f.x,f.y,f.rot,L*.5);
+}
+function build(){
+  pts=[];stars=[];petals=[];groups=[];
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  const U=Math.min(W,H)/620;
+  for(let i=0;i<180;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*1.3,p:Math.random()*Math.PI*2,s:.6+Math.random()*1.6});
+  const bx=W/2,by=H*.96;
+  const flowers=[
+    {x:bx,y:by-470*U,s:1.10,c:'pink',rot:0.20,sp:0},
+    {x:bx-145*U,y:by-360*U,s:1.00,c:'red',rot:0.00,sp:0},
+    {x:bx+145*U,y:by-360*U,s:1.00,c:'magenta',rot:0.40,sp:1},
+    {x:bx-225*U,y:by-260*U,s:0.75,c:'yellow',rot:0.70,sp:0},
+    {x:bx+225*U,y:by-260*U,s:0.75,c:'purple',rot:-0.50,sp:0},
+    {x:bx,y:by-275*U,s:0.85,c:'orange',rot:0.10,sp:0},
+    {x:bx,y:by-160*U,s:0.68,c:'white',rot:0.50,sp:0},
+  ];
+  flowers.forEach((f,i)=>{
+    const start=pts.length;
+    const cxm=(bx+f.x)/2+(f.x-bx)*.15,cym=(by+f.y)/2-60*U;
+    curve(bx,by,cxm,cym,f.x,f.y+10*U,4.5*U,420,PAL.stem);
+    const t=.55,mt=1-t;
+    const sx=mt*mt*bx+2*mt*t*cxm+t*t*f.x,sy=mt*mt*by+2*mt*t*cym+t*t*(f.y+10*U);
+    petal(sx-14*U,sy,-2.25,95*U,20*U,.5,260,PAL.leaf,0);
+    petal(sx+14*U,sy,-0.90,95*U,20*U,.5,260,PAL.leaf,0);
+    flower(f,U);
+    groups.push({start,end:pts.length,ox:f.x,oy:f.y,delay:i*22,span:70});
+  });
+  const rs=pts.length;
+  petal(bx,by,-2.55,70*U,22*U,.35,300,PAL.red,0);
+  petal(bx,by,-0.60,70*U,22*U,.35,300,PAL.red,0);
+  curve(bx,by,bx-30*U,by+90*U,bx-14*U,by+150*U,9*U,180,PAL.red);
+  curve(bx,by,bx+30*U,by+90*U,bx+14*U,by+150*U,9*U,180,PAL.red);
+  groups.push({start:rs,end:pts.length,ox:bx,oy:by,delay:7*22,span:40});
+  for(const gr of groups){
+    for(let j=gr.start;j<gr.end;j++){
+      const p=pts[j];
+      const dist=Math.hypot(p.x-gr.ox,p.y-gr.oy);
+      p.ox=gr.ox;p.oy=gr.oy;
+      p.d=gr.delay+gr.span*Math.min(1,dist/(110*U));
+    }
+  }
+}
+function spawnPetal(){
+  const cols=[PAL.pink,PAL.red,PAL.white,PAL.yellow,PAL.purple];
+  const c=cols[(Math.random()*cols.length)|0];
+  petals.push({x:Math.random()*W,y:-20,vx:(Math.random()-.5)*.7,vy:.6+Math.random()*.9,
+    rot:Math.random()*Math.PI*2,vr:(Math.random()-.5)*.06,
+    c:mix(hex(c[0]),hex(c[1]),Math.random()),s:2.5+Math.random()*2.5,sway:Math.random()*Math.PI*2});
+}
+function drawPetals(){
+  for(let i=petals.length-1;i>=0;i--){
+    const p=petals[i];
+    p.x+=p.vx+Math.sin(fc*.03+p.sway)*.5;p.y+=p.vy;p.rot+=p.vr;
+    g.globalAlpha=.85;g.fillStyle=p.c;
+    for(let k=0;k<3;k++){const a=p.rot,dx=Math.cos(a)*k*p.s*.8,dy=Math.sin(a)*k*p.s*.8;
+      g.beginPath();g.arc(p.x+dx,p.y+dy,p.s*(1-k*.25),0,7);g.fill();}
+    if(p.y>H+30)petals.splice(i,1);
+  }
+}
+function draw(){
+  fc++;g.fillStyle='#05030d';g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='lighter';
+  for(const s of stars){const a=.25+.55*Math.abs(Math.sin(fc*.02*s.s+s.p));
+    g.globalAlpha=a;g.fillStyle='#cfe0ff';g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill();}
+  for(const p of pts){
+    if(fc<p.d)continue;
+    const pr=ease((fc-p.d)/20);
+    const sway=Math.sin(fc*.022+p.y*.004)*(H-p.y)*.0011;
+    const x=p.ox+(p.x-p.ox)*pr+sway,y=p.oy+(p.y-p.oy)*pr;
+    g.globalAlpha=.55+.35*Math.sin(fc*.03+p.x*.01+p.y*.013);g.fillStyle=p.c;
+    g.beginPath();g.arc(x,y,p.r,0,7);g.fill();
+  }
+  if(fc>90&&petals.length<60&&Math.random()<.35)spawnPetal();
+  drawPetals();
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  requestAnimationFrame(draw);
+}
+addEventListener('resize',()=>{const keep=fc;build();fc=Math.max(keep,1000);});
+build();draw();
+
+/* ====== YouTube Player ====== */
+const VID='m4ieZMMkE1k';
+let ytPlayer=null,playing=false,ytReady=false;
+function onYouTubeIframeAPIReady(){
+  ytPlayer=new YT.Player('yt',{
+    videoId:VID,
+    playerVars:{autoplay:0,loop:1,playlist:VID,controls:0,modestbranding:1,rel:0,playsinline:1},
+    events:{
+      onReady:e=>e.target.setVolume(75),
+      onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)ytPlayer.playVideo();}
+    }
+  });
+  ytReady=true;
+}
+document.getElementById('music').addEventListener('click',function(){
+  if(!ytReady){this.textContent='⏳ กำลังโหลดเพลง...';return;}
+  const ytBox=document.getElementById('yt');
+  if(!playing){
+    ytBox.style.display='block';
+    ytPlayer.playVideo();
+    this.textContent='⏸ หยุดเพลง';
+  }else{
+    ytPlayer.pauseVideo();
+    ytBox.style.display='none';
+    this.textContent='🎵 ฉันรักเธอ – Tattoo Colour';
+  }
+  playing=!playing;
+});
+</script>
+</body>
+</html>
