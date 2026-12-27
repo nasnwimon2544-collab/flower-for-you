@@ -23,6 +23,8 @@ body {
 canvas {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
 }
 
 #cover {
@@ -66,32 +68,48 @@ canvas {
     50% { transform: translateY(-12px); }
 }
 
-/* Spotify แถบเล็กด้านล่าง */
+/* กล่อง Spotify */
 #yt {
     position: fixed;
-    bottom: 18px;
+    bottom: 25px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 20;
 
     width: 94vw;
     max-width: 520px;
-    height: 80px;
 
+    padding: 0;
     display: none;
-    overflow: hidden;
-    border-radius: 12px;
 
     background: #222;
+    border-radius: 12px;
+    overflow: hidden;
+
     box-shadow: 0 0 22px rgba(255,179,217,.4);
     animation: appear .8s ease;
 }
 
 #yt iframe {
+    display: block;
     width: 100%;
     height: 80px;
+    border: none;
+}
+
+/* ปุ่มสำรอง */
+.spotify-fallback {
     display: block;
-    border: 0;
+    text-align: center;
+    padding: 7px;
+    color: #1ed760;
+    background: #181818;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.spotify-fallback:active {
+    background: #333;
 }
 
 @keyframes appear {
@@ -115,6 +133,7 @@ canvas {
 </div>
 
 <canvas id="c"></canvas>
+
 <div id="yt"></div>
 
 <script>
@@ -149,6 +168,7 @@ var C = {
     s:['#2e7d32','#9ccc65']
 };
 
+// กลีบดอกไม้
 function pe(cx,cy,a,l,w,b,n,c) {
     var ca=Math.cos(a);
     var sa=Math.sin(a);
@@ -172,6 +192,7 @@ function pe(cx,cy,a,l,w,b,n,c) {
     }
 }
 
+// ก้านดอกไม้
 function cu(x1,y1,cx,cy,x2,y2,w,n,c) {
     for(var i=0;i<n;i++) {
         var t=Math.random();
@@ -181,7 +202,7 @@ function cu(x1,y1,cx,cy,x2,y2,w,n,c) {
         var y=m*m*y1+2*m*t*cy+t*t*y2;
 
         var dx=2*m*(cx-x1)+2*t*(x2-cx);
-        var dy=2*m*(cy-y1)+2*t*(y2-cy);
+        var dy=2*m*(cy-y1)+2*t*(y2-y1);
 
         var l=Math.hypot(dx,dy)||1;
         var u=(Math.random()*2-1)*w;
@@ -194,6 +215,7 @@ function cu(x1,y1,cx,cy,x2,y2,w,n,c) {
     }
 }
 
+// สร้างดอกไม้
 function fl(f,U) {
     var c=C[f.c];
     var L=92*U*f.s;
@@ -223,9 +245,10 @@ function bd() {
     var U=Math.min(W,H)/620;
     var bx=W/2;
 
-    // เลื่อนช่อดอกไม้ขึ้นด้านบน
+    // ย้ายดอกไม้ขึ้นด้านบน
     var by=H*.78;
 
+    // ดาว
     for(var i=0;i<150;i++) {
         S.push({
             x:Math.random()*W,
@@ -315,6 +338,7 @@ function dr() {
         g.fillStyle=p.c;
 
         g.beginPath();
+
         g.arc(
             p.x+sway*12,
             p.y+wave,
@@ -322,6 +346,7 @@ function dr() {
             0,
             Math.PI*2
         );
+
         g.fill();
     }
 
@@ -331,6 +356,7 @@ function dr() {
     requestAnimationFrame(dr);
 }
 
+// เริ่มต้นแอนิเมชัน
 bd();
 dr();
 
@@ -344,12 +370,24 @@ co.onclick=function() {
 
     co.classList.add('hide');
 
+    // เครื่องเล่นเพลง
     yt.innerHTML=`
         <iframe
-            src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?utm_source=generator&theme=0"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?theme=0"
+            width="100%"
+            height="80"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share"
             loading="eager">
         </iframe>
+
+        <a
+            class="spotify-fallback"
+            href="https://open.spotify.com/track/1UOn6xVwWZ21sJp7eRCGG3"
+            target="_blank"
+            rel="noopener">
+            ♫ หากเพลงไม่แสดง กดที่นี่เพื่อเปิด Spotify
+        </a>
     `;
 
     yt.style.display='block';
@@ -358,7 +396,7 @@ co.onclick=function() {
         co.style.display='none';
     },1200);
 };
-</script>
 
+</script>
 </body>
 </html>
