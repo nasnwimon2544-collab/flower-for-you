@@ -1,402 +1,240 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>สำหรับเธอ 🌸</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: #05030d;
-    overflow: hidden;
-    font-family: sans-serif;
-    color: white;
-}
-
-canvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
-#cover {
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle,#2a1a3a,#05030d);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 10;
-    cursor: pointer;
-    transition: opacity 1s;
-}
-
-#cover.hide {
-    opacity: 0;
-    pointer-events: none;
-}
-
-#cover h1 {
-    font-size: 2rem;
-    color: #ffb3d9;
-    text-align: center;
-    animation: float 3s ease-in-out infinite;
-    text-shadow: 0 0 20px #ff8fab;
-}
-
-#cover p {
-    margin-top: 20px;
-    opacity: .6;
-    animation: bl 2s infinite;
-}
-
-@keyframes bl {
-    50% { opacity: 1; }
-}
-
-@keyframes float {
-    0%,100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-}
-
-/* กล่อง Spotify */
-#yt {
-    position: fixed;
-    bottom: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 20;
-
-    width: 94vw;
-    max-width: 520px;
-
-    padding: 0;
-    display: none;
-
-    background: #222;
-    border-radius: 12px;
-    overflow: hidden;
-
-    box-shadow: 0 0 22px rgba(255,179,217,.4);
-    animation: appear .8s ease;
-}
-
-#yt iframe {
-    display: block;
-    width: 100%;
-    height: 80px;
-    border: none;
-}
-
-/* ปุ่มสำรอง */
-.spotify-fallback {
-    display: block;
-    text-align: center;
-    padding: 7px;
-    color: #1ed760;
-    background: #181818;
-    text-decoration: none;
-    font-size: 12px;
-}
-
-.spotify-fallback:active {
-    background: #333;
-}
-
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translate(-50%,20px);
-    }
-    to {
-        opacity: 1;
-        transform: translate(-50%,0);
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:sans-serif;color:#fff}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#cover{position:fixed;inset:0;background:radial-gradient(circle,#2a1a3a,#05030d);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10;cursor:pointer;transition:opacity 1s}
+#cover.hide{opacity:0;pointer-events:none}
+#cover h1{font-size:2rem;color:#ffb3d9;text-align:center;animation:float 3s ease-in-out infinite;text-shadow:0 0 20px #ff8fab}
+#cover p{margin-top:20px;opacity:.6;animation:bl 2s infinite}
+@keyframes bl{50%{opacity:1}}
+@keyframes float{50%{transform:translateY(-12px)}}
+#yt{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);z-index:20;width:94vw;max-width:520px;display:none;background:#222;border-radius:12px;overflow:hidden;box-shadow:0 0 22px rgba(255,179,217,.4)}
+#yt iframe{display:block;width:100%;height:80px;border:none}
+.spotify-fallback{display:block;text-align:center;padding:7px;color:#1ed760;background:#181818;text-decoration:none;font-size:12px}
 </style>
 </head>
-
 <body>
-
 <div id="cover">
     <h1>💌<br>สำหรับเธอคนเดียว 🌸</h1>
     <p>แตะเพื่อเปิด</p>
 </div>
-
 <canvas id="c"></canvas>
-
 <div id="yt"></div>
 
 <script>
-var cv = document.getElementById('c');
-var g = cv.getContext('2d');
+var cv=document.getElementById('c'), g=cv.getContext('2d');
+var W,H,P=[],start=null,TAU=Math.PI*2,R=Math.random;
 
-var W,H,P=[],S=[],fc=0;
-
-function hx(c) {
-    return [
-        parseInt(c.substr(1,2),16),
-        parseInt(c.substr(3,2),16),
-        parseInt(c.substr(5,2),16)
-    ];
+function mix(a,b,t){
+    t=Math.max(0,Math.min(1,t));
+    return 'rgb('+a.map(function(v,i){return v+(b[i]-v)*t|0}).join(',')+')';
+}
+// เพิ่มจุด 1 จุด (d = เวลาที่เริ่มปรากฏ)
+function add(x,y,z,c,s){
+    P.push({x:x,y:y,z:z,c:c,s:s||.026,d:(y+1.4)*1.9+R()*.7});
 }
 
-function mx(a,b,t) {
-    return 'rgb('+
-        (a[0]+(b[0]-a[0])*t|0)+','+
-        (a[1]+(b[1]-a[1])*t|0)+','+
-        (a[2]+(b[2]-a[2])*t|0)+')';
-}
-
-var C = {
-    r:['#c8102e','#ff6b6b'],
-    p:['#d63384','#ffb3d9'],
-    u:['#7b2cbf','#e0aaff'],
-    y:['#d9a400','#ffe89b'],
-    w:['#c9b8a3','#fff8ee'],
-    o:['#e05a00','#ffb380'],
-    m:['#a4133c','#ff8fab'],
-    s:['#2e7d32','#9ccc65']
-};
-
-// กลีบดอกไม้
-function pe(cx,cy,a,l,w,b,n,c) {
-    var ca=Math.cos(a);
-    var sa=Math.sin(a);
-
-    for(var i=0;i<n;i++) {
-        var t=Math.random();
-
-        var hw=w*Math.sin(
-            Math.PI*Math.pow(t,.72)
-        )*(1-.22*t);
-
-        var u=(Math.random()*2-1)*hw;
-        var x=u+b*t*t*l;
-        var y=-t*l;
-
-        P.push({
-            x:cx+x*ca-y*sa,
-            y:cy+x*sa+y*ca,
-            c:mx(hx(c[0]),hx(c[1]),Math.min(1,t*.85))
-        });
+// กระดาษห่อ
+function paper(){
+    for(var i=0;i<5200;i++){
+        var a=R()*TAU, q=R();
+        var tip=Math.pow(Math.abs(Math.sin(a*3.5)),.6);
+        var r=.18+q*(.95+.12*tip), y=-.9+q*(1.3+.28*tip*q);
+        var fold=Math.sin(a*22);
+        add(r*Math.sin(a),y,r*Math.cos(a),
+            q>.96?'#ffe2e8':mix([150,80,100],[232,168,182],.5+.3*fold+q*.2));
+    }
+    for(var i=0;i<1400;i++){          // ชายกระดาษด้านล่าง
+        var a=R()*TAU, q=R(), r=.18+q*(.3+.07*Math.sin(a*11));
+        add(r*Math.sin(a),-.92-q*.45,r*Math.cos(a),
+            mix([160,70,100],[240,150,175],.5+.5*Math.sin(a*14)));
     }
 }
 
-// ก้านดอกไม้
-function cu(x1,y1,cx,cy,x2,y2,w,n,c) {
-    for(var i=0;i<n;i++) {
-        var t=Math.random();
-        var m=1-t;
-
-        var x=m*m*x1+2*m*t*cx+t*t*x2;
-        var y=m*m*y1+2*m*t*cy+t*t*y2;
-
-        var dx=2*m*(cx-x1)+2*t*(x2-cx);
-        var dy=2*m*(cy-y1)+2*t*(y2-y1);
-
-        var l=Math.hypot(dx,dy)||1;
-        var u=(Math.random()*2-1)*w;
-
-        P.push({
-            x:x-dy/l*u,
-            y:y+dx/l*u,
-            c:mx(hx(c[0]),hx(c[1]),Math.random())
-        });
+// โบว์
+function ribbon(){
+    var col=function(){return mix([205,190,190],[255,248,244],R())};
+    for(var i=0;i<350;i++){
+        var a=R()*TAU;
+        add(.22*Math.sin(a),-.9+R()*.09,.22*Math.cos(a),col());
     }
+    [-1,1].forEach(function(s){
+        for(var i=0;i<220;i++){
+            var t=R()*TAU, w=R()*.07;
+            add(s*(.19-.19*Math.cos(t)),-.86+.11*Math.sin(t)+w,.27,col());
+            var u=R();
+            add(s*(u*.25)+w-.035,-.9-u*.48,.27+u*.2,col());
+        }
+    });
 }
 
-// สร้างดอกไม้
-function fl(f,U) {
-    var c=C[f.c];
-    var L=92*U*f.s;
-
-    for(var k=0;k<6;k++) {
-        pe(f.x,f.y,f.rot+k*1.047,L,L*.42,.16,600,c);
-    }
-
-    for(var k=0;k<5;k++) {
-        pe(
-            f.x,f.y,
-            f.rot+.628+k*1.257,
-            L*.62,L*.26,.28,350,
-            [c[1],'#ffffff']
-        );
-    }
+// แกนของดอกไม้: n = ทิศที่ดอกหัน
+function frame(n){
+    var l=Math.hypot(n[2],n[0])||1;
+    var u=[n[2]/l,0,-n[0]/l];
+    var v=[n[1]*u[2]-n[2]*u[1], n[2]*u[0]-n[0]*u[2], n[0]*u[1]-n[1]*u[0]];
+    return function(a,r,h,c,s){
+        var x=Math.cos(a)*r, y=Math.sin(a)*r;
+        add(n[0]*(.82+h)+u[0]*x+v[0]*y,
+            .45+n[1]*(.82+h)+u[1]*x+v[1]*y,
+            n[2]*(.82+h)+u[2]*x+v[2]*y, c, s);
+    };
 }
 
-// ตำแหน่งดอกไม้
-function bd() {
-    P=[];
-    S=[];
-
-    W=cv.width=innerWidth;
-    H=cv.height=innerHeight;
-
-    var U=Math.min(W,H)/620;
-    var bx=W/2;
-
-    // ย้ายดอกไม้ขึ้นด้านบน
-    var by=H*.78;
-
-    // ดาว
-    for(var i=0;i<150;i++) {
-        S.push({
-            x:Math.random()*W,
-            y:Math.random()*H,
-            r:.5+Math.random(),
-            p:Math.random()*6,
-            s:.6+Math.random()*1.5
-        });
-    }
-
-    var F=[
-        {x:bx,y:by-470*U,s:1.1,c:'p',rot:.2},
-        {x:bx-145*U,y:by-360*U,s:1,c:'r',rot:0},
-        {x:bx+145*U,y:by-360*U,s:1,c:'m',rot:.4},
-        {x:bx-225*U,y:by-260*U,s:.75,c:'y',rot:.7},
-        {x:bx+225*U,y:by-260*U,s:.75,c:'u',rot:-.5},
-        {x:bx,y:by-275*U,s:.85,c:'o',rot:.1},
-        {x:bx,y:by-160*U,s:.68,c:'w',rot:.5}
-    ];
-
-    for(var i=0;i<F.length;i++) {
-        var f=F[i];
-        var st=P.length;
-
-        cu(
-            bx,by,
-            (bx+f.x)/2,(by+f.y)/2,
-            f.x,f.y,
-            4.5*U,400,C.s
-        );
-
-        fl(f,U);
-
-        for(var j=st;j<P.length;j++) {
-            var d=Math.hypot(
-                P[j].x-f.x,
-                P[j].y-f.y
-            );
-
-            P[j].d=i*22+
-                70*Math.min(1,d/(110*U));
+// ดอกลิลลี่
+function lily(n){
+    var put=frame(n), rot=R()*TAU;
+    for(var k=0;k<6;k++){
+        for(var i=0;i<170;i++){
+            var t=Math.sqrt(R()), side=R()*2-1;
+            var wide=.55*Math.sin(Math.PI*Math.min(t,.98));
+            var c=mix([190,28,92],[244,130,170],t*.7+Math.abs(side)*.3);
+            if(Math.abs(side)>.7||t>.9) c=mix([250,205,218],[255,244,246],R());
+            if(t<.55&&R()<.07) c='#6e0c36';
+            put(rot+k*TAU/6+side*wide*(1-t*.5), t*.36, .2*t*t-.05*(k%2), c);
         }
     }
+    for(var k=0;k<5;k++){             // เกสร
+        var a=rot+k*1.26+.4;
+        for(var i=0;i<14;i++) put(a,i*.009,.03+i*.011,'#cfe6a0',.016);
+        for(var i=0;i<8;i++) put(a+R()*.12,.12+R()*.02,.19,'#8a3d12',.028);
+    }
 }
 
-// อนิเมชัน
-function dr() {
-    fc++;
-
-    g.fillStyle='#05030d';
-    g.fillRect(0,0,W,H);
-
-    g.globalCompositeOperation='lighter';
-
-    // ดาวระยิบระยับ
-    for(var i=0;i<S.length;i++) {
-        var s=S[i];
-
-        g.globalAlpha=
-            .25+.65*Math.abs(
-                Math.sin(fc*.025*s.s+s.p)
-            );
-
-        g.fillStyle='#cfe0ff';
-        g.beginPath();
-        g.arc(s.x,s.y,s.r,0,Math.PI*2);
-        g.fill();
+// ดอกกุหลาบ
+function rose(n,dark,light){
+    var put=frame(n);
+    for(var i=0;i<650;i++){
+        var t=R(), a=R()*TAU;
+        var edge=(t*5+a/TAU)%1;
+        put(a, t*.24, .12*(1-t*t)+edge*.05, mix(dark,light,edge));
     }
-
-    // ดอกไม้โยกไหว
-    for(var i=0;i<P.length;i++) {
-        var p=P[i];
-
-        if(fc<p.d) continue;
-
-        var sway=
-            Math.sin(fc*.018+p.y*.008)*
-            (H-p.y)*.001;
-
-        var wave=
-            Math.sin(fc*.025+p.x*.01)*2;
-
-        var glow=
-            .65+.35*Math.sin(fc*.04+p.y*.02);
-
-        g.globalAlpha=glow;
-        g.fillStyle=p.c;
-
-        g.beginPath();
-
-        g.arc(
-            p.x+sway*12,
-            p.y+wave,
-            1.5+Math.sin(fc*.03+p.x)*.4,
-            0,
-            Math.PI*2
-        );
-
-        g.fill();
-    }
-
-    g.globalAlpha=1;
-    g.globalCompositeOperation='source-over';
-
-    requestAnimationFrame(dr);
 }
 
-// เริ่มต้นแอนิเมชัน
-bd();
-dr();
+function build(){
+    P=[];
+    paper(); ribbon();
+    for(var i=0;i<2600;i++){          // ใบไม้พื้นหลัง
+        var a=R()*TAU, y=R(), r=Math.sqrt(1-y*y)*(.75+R()*.15);
+        add(r*Math.sin(a),.4+y*.75,r*Math.cos(a),mix([20,55,30],[75,115,60],R()));
+    }
+    var N=30;
+    for(var i=0;i<N;i++){
+        var y=1-(i+.5)/N*.95, a=i*2.39996, r=Math.sqrt(1-y*y);
+        var n=[r*Math.sin(a), y*.85, r*Math.cos(a)+.12];
+        var l=Math.hypot(n[0],n[1],n[2]);
+        n=n.map(function(v){return v/l});
+        if(i%2===0) lily(n);
+        else if(i%4===1) rose(n,[140,55,80],[228,140,160]);
+        else rose(n,[165,130,105],[245,226,200]);
+    }
+}
 
-addEventListener('resize',bd);
+// แปลงพิกัด 3 มิติเป็นจอ
+var cos,sin,S,CY;
+function proj(x,y,z){
+    var X=x*cos+z*sin, Z=z*cos-x*sin;
+    var y2=y*.96-Z*.28, Z2=Z*.96+y*.28;   // มองจากด้านบนเล็กน้อย
+    var k=6/(6-Z2);
+    return [W/2+X*S*k, CY-y2*S*k, Z2, k];
+}
 
-// เปิด Spotify
-var co=document.getElementById('cover');
-var yt=document.getElementById('yt');
+// ตำแหน่งผีเสื้อ: บินวนขึ้นขณะสร้างช่อ
+function fly(t){
+    var y=Math.min(1.45,-1.3+t*.5), r=1.05+.2*Math.sin(t*1.3);
+    return [Math.sin(t*1.7)*r, y+.12*Math.sin(t*3), Math.cos(t*1.7)*r];
+}
 
-co.onclick=function() {
+function butterfly(t){
+    var b=fly(t), p=proj(b[0],b[1],b[2]);
+    var flap=.25+.75*Math.abs(Math.sin(t*9)), u=S*.17*p[3];
+    g.save();
+    g.translate(p[0],p[1]);
+    g.rotate(Math.sin(t*1.7)*.4);
+    g.shadowColor='#3aa8ff'; g.shadowBlur=18;
+    [-1,1].forEach(function(s){
+        g.save(); g.scale(s*flap,1);
+        g.fillStyle='#1588e8';
+        g.beginPath(); g.moveTo(0,0);
+        g.bezierCurveTo(u*.3,-u*1.3,u*1.5,-u,u*.9,0);
+        g.bezierCurveTo(u*1.1,u*.8,u*.3,u*.9,0,0);
+        g.fill();
+        g.fillStyle='#8fdcff';
+        g.beginPath(); g.ellipse(u*.45,-u*.25,u*.3,u*.2,-.5,0,TAU); g.fill();
+        g.restore();
+    });
+    g.fillStyle='#10131f';
+    g.fillRect(-u*.06,-u*.4,u*.12,u*.8);
+    g.restore();
+}
 
+var B=[]; for(var i=0;i<60;i++) B.push([]);
+
+function draw(now){
+    requestAnimationFrame(draw);
+    g.fillStyle='#000'; g.fillRect(0,0,W,H);
+    if(start===null) return;
+    var t=(now-start)/1000, a=Math.sin(t*.35)*.7;
+    cos=Math.cos(a); sin=Math.sin(a);
+
+    B.forEach(function(b){b.length=0});
+    for(var i=0;i<P.length;i++){
+        var p=P[i], e=(t-p.d)/.9;
+        if(e<=0) continue;
+        var x=p.x,y=p.y,z=p.z;
+        if(e<1){                       // ลอยจากผีเสื้อมาเข้าที่
+            var f=fly(p.d), m=Math.pow(1-e,3);
+            x+=(f[0]-x)*m; y+=(f[1]-y)*m; z+=(f[2]-z)*m;
+        }
+        var q=proj(x,y,z);
+        q.push(p.c, p.s*S*q[3]*(e<1?.6:1.25));
+        B[Math.max(0,Math.min(59,(q[2]+2)*15|0))].push(q);
+    }
+    for(var i=0;i<60;i++){             // วาดจากหลังไปหน้า
+        for(var j=0;j<B[i].length;j++){
+            var q=B[i][j];
+            g.fillStyle=q[4];
+            g.fillRect(q[0]-q[5]/2,q[1]-q[5]/2,q[5],q[5]);
+        }
+    }
+    // ละอองแสงตามหลังผีเสื้อ
+    for(var i=0;i<70;i++){
+        var f=fly(t-i*.018), q=proj(f[0],f[1],f[2]);
+        g.fillStyle='rgba(190,225,255,'+(1-i/70)+')';
+        g.fillRect(q[0]+(R()-.5)*i*.8,q[1]+(R()-.5)*i*.8,2,2);
+    }
+    butterfly(t);
+}
+
+function size(){
+    var d=Math.min(devicePixelRatio||1,2);
+    W=innerWidth; H=innerHeight;
+    cv.width=W*d; cv.height=H*d;
+    g.setTransform(d,0,0,d,0,0);
+    S=Math.min(W/2.8,(H-150)/3.5);
+    CY=(H-130)/2+S*.1;
+}
+
+build(); size();
+addEventListener('resize',size);
+requestAnimationFrame(draw);
+
+var co=document.getElementById('cover'), yt=document.getElementById('yt');
+co.onclick=function(){
+    start=performance.now();
     co.classList.add('hide');
-
-    // เครื่องเล่นเพลง
-    yt.innerHTML=`
-        <iframe
-            src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?theme=0"
-            width="100%"
-            height="80"
-            frameborder="0"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share"
-            loading="eager">
-        </iframe>
-
-        <a
-            class="spotify-fallback"
-            href="https://open.spotify.com/track/1UOn6xVwWZ21sJp7eRCGG3"
-            target="_blank"
-            rel="noopener">
-            ♫ หากเพลงไม่แสดง กดที่นี่เพื่อเปิด Spotify
-        </a>
-    `;
-
+    yt.innerHTML=
+        '<iframe src="https://open.spotify.com/embed/track/1UOn6xVwWZ21sJp7eRCGG3?theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="eager"></iframe>'+
+        '<a class="spotify-fallback" href="https://open.spotify.com/track/1UOn6xVwWZ21sJp7eRCGG3" target="_blank" rel="noopener">♫ หากเพลงไม่แสดง กดที่นี่เพื่อเปิด Spotify</a>';
     yt.style.display='block';
-
-    setTimeout(function() {
-        co.style.display='none';
-    },1200);
+    setTimeout(function(){co.style.display='none'},1200);
 };
-
 </script>
 </body>
 </html>
